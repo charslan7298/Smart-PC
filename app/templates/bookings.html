@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Reserve {{ endpoint.asset_id }} · SmartPC{% endblock %}
+{% block body %}
+<div class="page-wrap narrow-wrap">
+  <a class="back-link" href="{{ url_for('main.room_detail', room_id=endpoint.room_id) }}">← Back to {{ endpoint.room_name }}</a>
+  <section class="panel booking-panel">
+    <p class="eyebrow">DEMONSTRATION RESERVATION</p><h1>Reserve a computer.</h1>
+    <p class="muted">{{ endpoint.room_name }} · <strong class="mono">{{ endpoint.asset_id }}</strong></p>
+    <div class="notice">Choose a custom start and end time. Reservations must be 30 minutes to 4 hours. Times use UK local time. You must be signed in with a verified SmartPC account.</div>
+    <form method="post" class="form-stack booking-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label for="start_at">Start date and time</label><input id="start_at" name="start_at" type="datetime-local" required>
+      <label for="end_at">End date and time</label><input id="end_at" name="end_at" type="datetime-local" required>
+      <button class="button button-primary button-wide" type="submit">Confirm reservation <span>→</span></button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Verify booking · SmartPC{% endblock %}
+{% block body %}
+<div class="auth-shell"><section class="auth-card"><div class="brand auth-brand"><span class="brand-mark">S</span><span>SmartPC</span></div><p class="eyebrow">EMAIL OWNERSHIP CHECK</p><h1>Confirm your booking.</h1><p class="muted">Confirm that you own the email address used for this reservation. This link can only be used once and expires after 15 minutes.</p><form method="post" class="form-stack"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="button button-primary button-wide" type="submit">Verify and confirm reservation <span>→</span></button></form></section></div>
+{% endblock %}

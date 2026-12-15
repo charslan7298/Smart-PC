@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ room.name }} · SmartPC{% endblock %}
+{% block body %}
+<div class="page-wrap">
+  <a class="back-link" href="{{ url_for('main.landing') }}">← Campus overview</a>
+  <section class="welcome-row room-welcome"><div><p class="eyebrow">LOCATION DETAILS</p><h1>{{ room.name }}</h1><p class="muted">All registered computers, ordered by reported availability.</p></div><div class="room-total"><strong>{{ room.total }}</strong><span>Computers</span></div></section>
+  <section class="stat-grid compact">
+    <article class="stat-card"><span class="stat-label">Available</span><strong class="stat-value green">{{ room.available }}</strong></article>
+    <article class="stat-card"><span class="stat-label">In use</span><strong class="stat-value blue">{{ room.in_use }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Idle unclear</span><strong class="stat-value amber">{{ room.idle_unclear }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Unknown</span><strong class="stat-value">{{ room.unknown }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Offline</span><strong class="stat-value red">{{ room.offline }}</strong></article>
+  </section>
+  <section class="section-heading"><div><p class="eyebrow">COMPUTER INVENTORY</p><h2>Available first</h2></div><span class="muted small">64 registered across all locations</span></section>
+  <section class="pc-grid">
+    {% for pc in room.pcs %}
+    <article class="pc-card status-{{ pc.status|lower|replace('_','-') }}">
+      <div class="pc-card-head"><span class="pc-symbol">▣</span><span class="status-dot"></span></div>
+      <h3 class="mono">{{ pc.id }}</h3><span class="status-label">{{ pc.status.replace('_',' ')|title }}</span>
+      <div class="pc-meta">{% if pc.source == 'live' %}Live-designated endpoint{% else %}Simulated endpoint{% endif %}</div>
+      <div class="pc-card-foot">
+        {% if pc.is_bookable and pc.status not in ['OFFLINE', 'UNKNOWN'] %}<a class="button button-primary button-small" href="{{ url_for('bookings.new_booking', asset_id=pc.id) }}">Choose time</a>
+        {% elif not pc.is_bookable %}<span class="muted">Not bookable</span>
+        {% elif pc.status == 'UNKNOWN' %}<span class="muted">Awaiting a valid report</span>
+        {% else %}<span class="muted">Unavailable for booking</span>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  <p class="notice">Only simulated demonstration computers can be reserved. Live-designated endpoints are not connected to SHU booking infrastructure. Occupancy and reservation state are separate.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#17191d">
+  <title>{% block title %}SmartPC{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+{% if session.get('user') %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-mark">S</span><span>SmartPC</span></a>
+  <nav class="topnav">
+    {% if session.get('role') == 'admin' %}<a href="{{ url_for('admin.dashboard') }}">Admin overview</a>
+    {% else %}<a href="{{ url_for('main.landing') }}">Campus overview</a><a href="{{ url_for('bookings.history') }}">My bookings</a>{% endif %}
+  </nav>
+  <div class="account"><span class="role-pill">{{ session.get('role')|title }}</span><span class="account-name">{{ session.get('user') }}</span>
+    <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="button button-quiet button-small" type="submit">Sign out</button></form>
+  </div>
+</header>
+{% endif %}
+<main>{% block body %}{% endblock %}</main>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="toast-stack" role="status">{% for category,message in messages %}<div class="toast toast-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+</body></html>

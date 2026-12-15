@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My bookings · SmartPC{% endblock %}
+{% block body %}
+<div class="page-wrap">
+  <section class="welcome-row"><div><p class="eyebrow">STUDENT ACCOUNT</p><h1>My bookings.</h1><p class="muted">Your reservation history and check-in options.</p></div><a class="button button-quiet" href="{{ url_for('main.landing') }}">Browse computers</a></section>
+  {% if not email %}<div class="notice">Your verified SmartPC account is linked to your reservations.</div>{% endif %}
+  <div class="table-shell"><table><thead><tr><th>Reference</th><th>Computer</th><th>Start (UK)</th><th>End (UK)</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for booking in bookings %}
+  <tr><td class="mono">{{ booking.reference }}</td><td class="mono">{{ booking.endpoint.asset_id }}</td><td>{{ booking.start_at|uktime('%d/%m/%Y %H:%M') }}</td><td>{{ booking.end_at|uktime('%H:%M') }}</td><td>{{ booking.status.replace('_',' ')|title }}</td><td class="action-cell">
+    {% if booking.status == 'CONFIRMED' %}<form method="post" action="{{ url_for('bookings.student_check_in', booking_id=booking.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="button button-primary button-small">Check in</button></form>{% endif %}
+    {% if booking.status in ['PENDING_VERIFICATION','CONFIRMED'] %}<form method="post" action="{{ url_for('bookings.cancel', booking_id=booking.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="button button-quiet button-small">Cancel</button></form>{% endif %}
+  </td></tr>
+  {% else %}<tr><td colspan="6" class="empty-state">No bookings to display.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="notice">Check-in is optional in this prototype. Confirmed bookings not checked in within 10 minutes after their start are recorded as no-shows.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Campus overview · SmartPC{% endblock %}
+{% block body %}
+<div class="page-wrap">
+  <section class="welcome-row">
+    <div><p class="eyebrow">CAMPUS OVERVIEW</p><h1>Find your space.</h1><p class="muted">A clear view of computer availability across the demonstration campus.</p></div>
+    <div class="live-chip"><span class="pulse"></span> Endpoint reporting</div>
+  </section>
+  <section class="stat-grid" aria-label="Campus computer counts">
+    <article class="stat-card"><span class="stat-label">Available</span><strong class="stat-value green">{{ summary.total_available }}</strong><span class="stat-note">Fresh report, no active session</span></article>
+    <article class="stat-card"><span class="stat-label">In use</span><strong class="stat-value blue">{{ summary.total_in_use }}</strong><span class="stat-note">Active session</span></article>
+    <article class="stat-card"><span class="stat-label">Idle unclear</span><strong class="stat-value amber">{{ summary.total_idle_unclear }}</strong><span class="stat-note">Long-idle session, uncertain occupancy</span></article>
+    <article class="stat-card"><span class="stat-label">Unknown</span><strong class="stat-value">{{ summary.total_unknown }}</strong><span class="stat-note">No trustworthy current report</span></article>
+    <article class="stat-card"><span class="stat-label">Offline</span><strong class="stat-value red">{{ summary.total_offline }}</strong><span class="stat-note">Heartbeat has expired</span></article>
+    <article class="stat-card"><span class="stat-label">Registered</span><strong class="stat-value">{{ summary.total_pcs }}</strong><span class="stat-note">Across {{ summary.total_rooms }} locations</span></article>
+  </section>
+  <section class="section-heading"><div><p class="eyebrow">LOCATIONS</p><h2>Campus rooms</h2></div><span class="muted small">Select a location to explore</span></section>
+  <section class="room-grid">
+    {% for room in rooms %}
+    <a class="room-card" href="{{ url_for('main.room_detail', room_id=room.id) }}">
+      <div class="room-card-top"><span class="room-icon">⌘</span><span class="arrow">↗</span></div>
+      <h3>{{ room.name }}</h3><p class="muted small">{{ room.total }} registered demonstration computers</p>
+      <div class="room-numbers"><div><strong class="green">{{ room.available }}</strong><span>Available</span></div><div><strong class="blue">{{ room.in_use }}</strong><span>In use</span></div><div><strong class="amber">{{ room.idle_unclear }}</strong><span>Idle unclear</span></div><div><strong>{{ room.unknown }}</strong><span>Unknown</span></div><div><strong class="red">{{ room.offline }}</strong><span>Offline</span></div></div>
+      <div class="availability-track"><span class="progress-{{ (((room.available / room.total * 100) / 10)|round|int) * 10 if room.total else 0 }}"></span></div>
+      <div class="room-foot"><span>{{ room.available }} of {{ room.total }} available</span><span>View room →</span></div>
+    </a>
+    {% endfor %}
+  </section>
+  <p class="notice">Demonstration inventory only. Availability is an estimate based on recent endpoint telemetry, not a guarantee of physical seat availability. Unknown is never treated as available.</p>
+</div>
+{% endblock %}
